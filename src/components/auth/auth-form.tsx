@@ -18,8 +18,15 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const [busy, setBusy] = useState<"email" | "google" | null>(null);
   const isRegister = mode === "register";
 
-  async function finishSignIn() {
-    router.replace("/");
+  function getCallbackURL() {
+    const candidate = new URLSearchParams(window.location.search).get("callbackURL");
+    return candidate && candidate.startsWith("/") && !candidate.startsWith("//")
+      ? candidate
+      : "/";
+  }
+
+  async function finishSignIn(callbackURL: string) {
+    router.replace(callbackURL);
     router.refresh();
   }
 
@@ -38,24 +45,25 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
     setBusy("email");
     try {
+      const callbackURL = getCallbackURL();
       const result = isRegister
         ? await authClient.signUp.email({
             name: name.trim(),
             email: email.trim(),
             password,
-            callbackURL: "/",
+            callbackURL,
           })
         : await authClient.signIn.email({
             email: email.trim(),
             password,
-            callbackURL: "/",
+            callbackURL,
           });
 
       if (result.error) {
         setFormError(result.error.message || "We couldn’t complete that request. Please try again.");
         return;
       }
-      await finishSignIn();
+      await finishSignIn(callbackURL);
     } catch {
       setFormError("We couldn’t reach CaterPro. Check your connection and try again.");
     } finally {
@@ -69,7 +77,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     try {
       const result = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/",
+        callbackURL: getCallbackURL(),
       });
       if (result.error) {
         setFormError(result.error.message || "Google sign-in could not be started.");

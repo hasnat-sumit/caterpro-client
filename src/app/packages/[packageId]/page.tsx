@@ -88,6 +88,21 @@ export default async function PackageDetailPage({ params }: PackagePageProps) {
               </p>
             </div>
           )}
+          {item.manager && (
+            <div className="mt-6 border-t border-border pt-5">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Catering team
+              </p>
+              <p className="mt-1 font-semibold text-foreground">{item.manager.name}</p>
+            </div>
+          )}
+          <Link
+            className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            href={`/packages/${encodeURIComponent(item._id)}/book`}
+          >
+            Book this package
+            <span aria-hidden="true">→</span>
+          </Link>
         </div>
       </div>
 
