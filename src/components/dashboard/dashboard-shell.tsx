@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChefHat, ChevronRight, LayoutDashboard, LogOut, Package, Tags } from "lucide-react";
+import { ChefHat, ChevronRight, LayoutDashboard, LogOut, Package, Tags, Users } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
 export type DashboardRole = "customer" | "catering_manager" | "admin";
@@ -81,6 +81,7 @@ export function DashboardShell({
         ]
       : [
           { href: "/dashboard/admin", label: "Overview", icon: LayoutDashboard },
+          { href: "/dashboard/admin/managers", label: "Managers", icon: Users },
           { href: "/dashboard/admin/categories", label: "Categories", icon: Tags },
         ];
 
