@@ -1,5 +1,10 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChefHat, ChevronDown } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 
 const navigation = [
   { href: "/", label: "Home" },
@@ -12,6 +17,69 @@ const linkStyle =
   "text-sm font-medium text-foreground/75 transition-colors hover:text-primary focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
 
 export function SiteHeader() {
+  const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
+  const [authError, setAuthError] = useState("");
+  const user = session?.user;
+
+  async function signOut() {
+    setAuthError("");
+    try {
+      const result = await authClient.signOut();
+      if (result.error) {
+        setAuthError(result.error.message || "Could not sign out. Please try again.");
+        return;
+      }
+      router.replace("/");
+      router.refresh();
+    } catch {
+      setAuthError("Could not sign out. Please try again.");
+    }
+  }
+
+  function accountLinks(isMobile = false) {
+    if (user) {
+      return (
+        <>
+          <span className={isMobile ? "px-3 py-2 text-sm text-muted-foreground" : "max-w-36 truncate text-sm font-medium text-foreground/75"}>
+            {user.name || user.email}
+          </span>
+          <button
+            className={isMobile
+              ? "rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60"
+              : "text-sm font-medium text-foreground/75 transition-colors hover:text-primary focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring disabled:opacity-60"}
+            disabled={isPending}
+            onClick={() => void signOut()}
+            type="button"
+          >
+            Sign out
+          </button>
+        </>
+      );
+    }
+
+    return (
+      <>
+        <Link
+          className={isMobile
+            ? "rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+            : linkStyle}
+          href="/login"
+        >
+          Log in
+        </Link>
+        <Link
+          className={isMobile
+            ? "rounded-xl bg-primary px-3 py-2.5 text-center text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            : "inline-flex min-h-10 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"}
+          href="/register"
+        >
+          Get started
+        </Link>
+      </>
+    );
+  }
+
   return (
     <header className="sticky top-0 z-40 border-b border-border/75 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
       <div className="site-container flex h-[4.5rem] items-center justify-between gap-6">
@@ -24,7 +92,7 @@ export function SiteHeader() {
             <ChefHat aria-hidden="true" className="size-5" strokeWidth={1.8} />
           </span>
           <span className="text-[1.35rem] font-semibold tracking-[-0.06em] text-foreground">
-            Cater<span className="text-primary">Pro</span>
+            cater<span className="text-primary">pro</span>
           </span>
         </Link>
 
@@ -37,15 +105,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-5 md:flex">
-          <Link className={linkStyle} href="/login">
-            Log in
-          </Link>
-          <Link
-            className="inline-flex min-h-10 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-            href="/register"
-          >
-            Get started
-          </Link>
+          {accountLinks()}
         </div>
 
         <details className="mobile-nav group relative md:hidden">
@@ -73,21 +133,15 @@ export function SiteHeader() {
               </Link>
             ))}
             <div className="my-1 border-t border-border" />
-            <Link
-              className="rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-              href="/login"
-            >
-              Log in
-            </Link>
-            <Link
-              className="rounded-xl bg-primary px-3 py-2.5 text-center text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              href="/register"
-            >
-              Get started
-            </Link>
+            <div className="flex flex-col gap-1">{accountLinks(true)}</div>
           </nav>
         </details>
       </div>
+      {authError && (
+        <p className="site-container pb-2 text-right text-xs text-destructive" role="alert">
+          {authError}
+        </p>
+      )}
     </header>
   );
 }
