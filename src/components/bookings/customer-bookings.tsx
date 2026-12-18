@@ -7,7 +7,7 @@ import { authClient } from "@/lib/auth-client";
 import { apiErrorMessage, authenticatedApiFetch } from "@/lib/authenticated-api";
 import { formatPrice } from "@/lib/catalog";
 
-type BookingStatus = "pending" | "confirmed" | "rejected" | "in_progress" | "completed" | "cancelled";
+type BookingStatus = "pending" | "confirmed" | "rejected" | "preparation" | "in_progress" | "completed" | "cancelled";
 type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
 
 type CustomerBooking = {
@@ -52,7 +52,7 @@ function StatusPill({ status }: { status: BookingStatus }) {
     ? "bg-emerald-100 text-emerald-800"
     : status === "rejected" || status === "cancelled"
       ? "bg-red-100 text-red-800"
-      : status === "confirmed" || status === "in_progress"
+      : status === "confirmed" || status === "preparation" || status === "in_progress"
         ? "bg-blue-100 text-blue-800"
         : "bg-amber-100 text-amber-900";
   return <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold capitalize ${style}`}>{formatStatus(status)}</span>;

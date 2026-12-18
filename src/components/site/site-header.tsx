@@ -21,6 +21,14 @@ export function SiteHeader() {
   const { data: session, isPending } = authClient.useSession();
   const [authError, setAuthError] = useState("");
   const user = session?.user;
+  const role = user
+    ? (user as typeof user & { role?: unknown }).role
+    : undefined;
+  const dashboardHref = role === "admin"
+    ? "/dashboard/admin"
+    : role === "catering_manager"
+      ? "/dashboard/manager"
+      : "/dashboard/customer/bookings";
 
   async function signOut() {
     setAuthError("");
@@ -39,22 +47,60 @@ export function SiteHeader() {
 
   function accountLinks(isMobile = false) {
     if (user) {
+      const avatar = user.image ? (
+        // Profile images come from the Better Auth user profile.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img alt="" className="size-9 rounded-full border border-border object-cover" src={user.image} />
+      ) : (
+        <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-secondary text-sm font-semibold text-primary">
+          {(user.name || user.email).slice(0, 1).toUpperCase()}
+        </span>
+      );
+
+      if (isMobile) {
+        return (
+          <>
+            <div className="flex items-center gap-3 px-3 py-2">
+              {avatar}
+              <span className="min-w-0 truncate text-sm font-medium text-foreground">{user.name || user.email}</span>
+            </div>
+            <Link className="rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring" href={dashboardHref}>
+              Dashboard
+            </Link>
+            <button
+              className="rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60"
+              disabled={isPending}
+              onClick={() => void signOut()}
+              type="button"
+            >
+              Sign out
+            </button>
+          </>
+        );
+      }
+
       return (
-        <>
-          <span className={isMobile ? "px-3 py-2 text-sm text-muted-foreground" : "max-w-36 truncate text-sm font-medium text-foreground/75"}>
-            {user.name || user.email}
-          </span>
-          <button
-            className={isMobile
-              ? "rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60"
-              : "text-sm font-medium text-foreground/75 transition-colors hover:text-primary focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring disabled:opacity-60"}
-            disabled={isPending}
-            onClick={() => void signOut()}
-            type="button"
-          >
-            Sign out
-          </button>
-        </>
+        <details className="group relative">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-3 outline-none transition hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+            {avatar}
+            <span className="max-w-32 truncate text-sm font-medium text-foreground">{user.name || user.email}</span>
+            <ChevronDown aria-hidden="true" className="size-3.5 text-muted-foreground transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="absolute right-0 top-[calc(100%+0.6rem)] z-50 flex w-56 flex-col rounded-2xl border border-border bg-card p-2 shadow-xl">
+            <p className="truncate px-3 py-2 text-xs text-muted-foreground">{user.email}</p>
+            <Link className="rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring" href={dashboardHref}>
+              Dashboard
+            </Link>
+            <button
+              className="rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60"
+              disabled={isPending}
+              onClick={() => void signOut()}
+              type="button"
+            >
+              Sign out
+            </button>
+          </div>
+        </details>
       );
     }
 
