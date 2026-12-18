@@ -24,7 +24,7 @@ export function SiteHeader() {
             <ChefHat aria-hidden="true" className="size-5" strokeWidth={1.8} />
           </span>
           <span className="text-[1.35rem] font-semibold tracking-[-0.06em] text-foreground">
-            cater<span className="text-primary">pro</span>
+            Cater<span className="text-primary">Pro</span>
           </span>
         </Link>
 

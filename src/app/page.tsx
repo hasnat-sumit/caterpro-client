@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { ArrowDown, ArrowRight, CalendarDays, Sparkles } from "lucide-react";
+import { FeaturedPackages } from "@/components/catalog/featured-packages";
 
 export default function Home() {
   return (
@@ -96,9 +98,24 @@ export default function Home() {
         <div className="site-container grid gap-5 py-8 text-center sm:grid-cols-3 sm:gap-8 sm:py-10">
           <p className="text-sm font-medium text-foreground/80">A clearer way to plan your menu</p>
           <p className="text-sm font-medium text-foreground/80">Options for gatherings big and small</p>
-          <p className="text-sm font-medium text-foreground/80">Local catering teams, all in one place</p>
+          <p className="text-sm font-medium text-foreground/80">Catering teams, all in one place</p>
         </div>
       </section>
+
+      <Suspense
+        fallback={
+          <section className="site-container py-20 sm:py-24" aria-label="Featured packages loading">
+            <div className="h-9 w-64 animate-pulse rounded-lg bg-muted" />
+            <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((item) => (
+                <div className="h-80 animate-pulse rounded-3xl bg-muted" key={item} />
+              ))}
+            </div>
+          </section>
+        }
+      >
+        <FeaturedPackages />
+      </Suspense>
     </div>
   );
 }

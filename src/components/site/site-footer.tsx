@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChefHat, Facebook, Instagram } from "lucide-react";
+import { Camera, ChefHat } from "lucide-react";
 
 const footerLinks = [
   { href: "/packages", label: "Catering services" },
@@ -22,7 +22,7 @@ export function SiteFooter() {
               <ChefHat aria-hidden="true" className="size-5" strokeWidth={1.8} />
             </span>
             <span className="text-xl font-semibold tracking-[-0.06em]">
-              cater<span className="text-[#f4ce78]">pro</span>
+              Cater<span className="text-[#f4ce78]">Pro</span>
             </span>
           </Link>
           <p className="mt-5 max-w-sm text-sm leading-6 text-white/70">
@@ -37,7 +37,7 @@ export function SiteFooter() {
               rel="noreferrer"
               target="_blank"
             >
-              <Instagram aria-hidden="true" className="size-4" />
+              <Camera aria-hidden="true" className="size-4" />
             </a>
             <a
               aria-label="Facebook"
@@ -46,7 +46,7 @@ export function SiteFooter() {
               rel="noreferrer"
               target="_blank"
             >
-              <Facebook aria-hidden="true" className="size-4" />
+              <span aria-hidden="true" className="text-sm font-semibold">f</span>
             </a>
           </div>
         </div>

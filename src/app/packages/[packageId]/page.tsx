@@ -1,0 +1,128 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, Check, Users } from "lucide-react";
+import { formatPrice, getPackage } from "@/lib/catalog";
+
+type PackagePageProps = { params: Promise<{ packageId: string }> };
+
+export async function generateMetadata({ params }: PackagePageProps): Promise<Metadata> {
+  const { packageId } = await params;
+  const item = await getPackage(packageId);
+  return { title: item?.name ?? "Catering package" };
+}
+
+export default async function PackageDetailPage({ params }: PackagePageProps) {
+  const { packageId } = await params;
+  const item = await getPackage(packageId);
+  if (!item) notFound();
+
+  const image = item.images.find((entry) => entry.trim().length > 0);
+
+  return (
+    <article className="site-container py-10 sm:py-14">
+      <Link
+        className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold text-muted-foreground transition hover:bg-muted hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        href="/packages"
+      >
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        All catering packages
+      </Link>
+
+      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
+        <div className="relative aspect-[1.2] overflow-hidden rounded-[2rem] bg-[radial-gradient(circle_at_70%_25%,rgba(241,199,112,0.4),transparent_32%),linear-gradient(145deg,#dce5d4,#f1e8d6_55%,#e0c9a7)]">
+          {image ? (
+            // Package images are supplied by the catalog API and may come from manager-hosted sources.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img alt={item.name} className="size-full object-cover" src={image} />
+          ) : (
+            <div aria-hidden="true" className="absolute inset-0 grid place-items-center">
+              <div className="grid size-[min(60%,22rem)] place-items-center rounded-full border border-white/70 bg-[#f6eddd]/85 shadow-[0_18px_45px_rgba(77,66,43,0.15)]">
+                <div className="grid size-[78%] place-items-center rounded-full border border-[#718c70]/35 bg-[#e8d4ae]">
+                  <div className="size-[58%] rounded-full border border-white/60 bg-[#f6eddd] shadow-inner" />
+                </div>
+              </div>
+            </div>
+          )}
+          {item.category && (
+            <span className="absolute left-5 top-5 rounded-full bg-background/90 px-4 py-2 text-sm font-semibold text-primary shadow-sm backdrop-blur">
+              {item.category.name}
+            </span>
+          )}
+        </div>
+
+        <div className="lg:sticky lg:top-28">
+          <p className="text-xs font-semibold uppercase tracking-[0.17em] text-primary">
+            Catering package
+          </p>
+          <h1 className="display-heading mt-4 text-4xl leading-tight sm:text-5xl">
+            {item.name}
+          </h1>
+          <p className="mt-5 whitespace-pre-line text-base leading-7 text-muted-foreground">
+            {item.description}
+          </p>
+          <div className="mt-7 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl border border-border bg-card p-4">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Price per guest
+              </p>
+              <p className="display-heading mt-2 text-3xl text-primary">
+                {formatPrice(item.pricePerPerson)}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-border bg-card p-4">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Minimum group size
+              </p>
+              <p className="mt-2 flex items-center gap-2 text-lg font-semibold">
+                <Users aria-hidden="true" className="size-5 text-primary" />
+                {item.minimumGuests} guests
+              </p>
+            </div>
+          </div>
+          {item.additionalInfo && (
+            <div className="mt-6 rounded-2xl bg-secondary/60 p-5">
+              <h2 className="text-sm font-semibold text-secondary-foreground">A few more details</h2>
+              <p className="mt-2 whitespace-pre-line text-sm leading-6 text-secondary-foreground/85">
+                {item.additionalInfo}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <section className="mt-16 border-t border-border pt-10 sm:mt-20 sm:pt-12">
+        <p className="text-xs font-semibold uppercase tracking-[0.17em] text-primary">On the menu</p>
+        <h2 className="display-heading mt-3 text-4xl">A table worth gathering around.</h2>
+        {item.menuItems.length > 0 ? (
+          <ul className="mt-7 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {item.menuItems.map((menuItem, index) => (
+              <li className="rounded-2xl border border-border bg-card p-5" key={`${menuItem.name}-${index}`}>
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-secondary text-primary">
+                    <Check aria-hidden="true" className="size-4" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                      {menuItem.category}
+                    </p>
+                    <h3 className="display-heading mt-1 text-2xl">{menuItem.name}</h3>
+                    {menuItem.description && (
+                      <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                        {menuItem.description}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-4 text-sm leading-6 text-muted-foreground">
+            Menu details for this package will be added soon.
+          </p>
+        )}
+      </section>
+    </article>
+  );
+}
