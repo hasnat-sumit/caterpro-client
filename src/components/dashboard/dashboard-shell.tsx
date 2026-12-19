@@ -73,7 +73,7 @@ export function DashboardShell({
         { href: "/dashboard/manager/bookings", label: "Booking requests", icon: ChevronRight },
         { href: "/dashboard/manager/events", label: "Events", icon: CalendarDays },
         { href: "/dashboard/manager/packages", label: "Catering packages", icon: Package },
-        { href: "/dashboard/manager/transactions", label: "Payments", icon: ReceiptText },
+        { href: "/dashboard/manager/payments", label: "Payments", icon: ReceiptText },
         { href: "/dashboard/manager/profile", label: "Business profile", icon: UserRound },
       ]
     : expectedRole === "customer"
