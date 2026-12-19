@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, RefreshCw, Search, Shield, UserRoundCheck, UserRoundX, Users } from "lucide-react";
+import { toast } from "sonner";
 import { apiErrorMessage, authenticatedApiFetch } from "@/lib/authenticated-api";
 import { formatPrice, type CateringPackage } from "@/lib/catalog";
 
@@ -66,13 +67,18 @@ export function AdminManagers() {
         body: JSON.stringify({ isActive }),
       });
       if (!response.ok) {
-        setError(await apiErrorMessage(response, "Couldn’t update this manager account."));
+        const message = await apiErrorMessage(response, "Couldn’t update this manager account.");
+        setError(message);
+        toast.error(message);
         return;
       }
       setManagers((current) => current.map((item) => item.id === manager.id ? { ...item, isActive } : item));
       setNotice(`${manager.name || manager.email} is now ${isActive ? "active" : "inactive"}.`);
+      toast.success(`${manager.name || manager.email} is now ${isActive ? "active" : "inactive"}.`);
     } catch (updateError) {
-      setError(updateError instanceof Error ? updateError.message : "Couldn’t update this manager account.");
+      const message = updateError instanceof Error ? updateError.message : "Couldn’t update this manager account.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusyId("");
     }
@@ -203,13 +209,18 @@ export function AdminManagerDetails({ managerId }: { managerId: string }) {
         body: JSON.stringify({ isActive }),
       });
       if (!response.ok) {
-        setError(await apiErrorMessage(response, "Couldn’t update this manager account."));
+        const message = await apiErrorMessage(response, "Couldn’t update this manager account.");
+        setError(message);
+        toast.error(message);
         return;
       }
       setDetails((current) => current ? { ...current, manager: { ...current.manager, isActive, banReason: isActive ? null : "Account deactivated by a platform administrator" } } : current);
       setNotice(`Manager account ${isActive ? "activated" : "deactivated"}.`);
+      toast.success(`Manager account ${isActive ? "activated" : "deactivated"}.`);
     } catch (updateError) {
-      setError(updateError instanceof Error ? updateError.message : "Couldn’t update this manager account.");
+      const message = updateError instanceof Error ? updateError.message : "Couldn’t update this manager account.";
+      setError(message);
+      toast.error(message);
     } finally {
       setIsUpdating(false);
     }

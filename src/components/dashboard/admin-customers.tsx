@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Search, UserRound, UserRoundCog } from "lucide-react";
+import { toast } from "sonner";
 import { apiErrorMessage, authenticatedApiFetch } from "@/lib/authenticated-api";
 import { formatPrice } from "@/lib/catalog";
 
@@ -73,13 +74,18 @@ export function AdminCustomers() {
         body: JSON.stringify({ role }),
       });
       if (!response.ok) {
-        setError(await apiErrorMessage(response, `Couldn’t promote this account to ${label}.`));
+        const message = await apiErrorMessage(response, `Couldn’t promote this account to ${label}.`);
+        setError(message);
+        toast.error(message);
         return;
       }
       setCustomers((current) => current.filter((item) => item.id !== customer.id));
       setNotice(`${customer.name || customer.email} is now a ${label}.`);
+      toast.success(`${customer.name || customer.email} is now a ${label}.`);
     } catch (promoteError) {
-      setError(promoteError instanceof Error ? promoteError.message : `Couldn’t promote this account to ${label}.`);
+      const message = promoteError instanceof Error ? promoteError.message : `Couldn’t promote this account to ${label}.`;
+      setError(message);
+      toast.error(message);
     } finally {
       setBusyId("");
     }

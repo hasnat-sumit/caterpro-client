@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { apiErrorMessage, authenticatedApiFetch } from "@/lib/authenticated-api";
 import { formatPrice, type CateringCategory, type CateringPackage } from "@/lib/catalog";
 
@@ -100,15 +101,20 @@ export function AdminPackages() {
         body: JSON.stringify({ name: editDraft.name, description: editDraft.description, pricePerPerson: Number(editDraft.pricePerPerson), images }),
       });
       if (!response.ok) {
-        setError(await apiErrorMessage(response, "Couldn’t update this package."));
+        const message = await apiErrorMessage(response, "Couldn’t update this package.");
+        setError(message);
+        toast.error(message);
         return;
       }
       const result = (await response.json()) as { package: AdminPackage };
       setPackages((current) => current.map((item) => item._id === id ? result.package : item));
       setEditId("");
       setNotice("Package information updated.");
+      toast.success("Package information updated.");
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Couldn’t update this package.");
+      const message = saveError instanceof Error ? saveError.message : "Couldn’t update this package.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusyId("");
     }
@@ -121,13 +127,18 @@ export function AdminPackages() {
     try {
       const response = await authenticatedApiFetch(`/api/admin/packages/${encodeURIComponent(item._id)}`, { method: "PATCH", body: JSON.stringify({ isPublished: !item.isPublished }) });
       if (!response.ok) {
-        setError(await apiErrorMessage(response, "Couldn’t update package visibility."));
+        const message = await apiErrorMessage(response, "Couldn’t update package visibility.");
+        setError(message);
+        toast.error(message);
         return;
       }
       setPackages((current) => current.map((entry) => entry._id === item._id ? { ...entry, isPublished: !item.isPublished } : entry));
       setNotice(`${item.name} is now ${item.isPublished ? "unpublished" : "published"}.`);
+      toast.success(`${item.name} is now ${item.isPublished ? "unpublished" : "published"}.`);
     } catch (updateError) {
-      setError(updateError instanceof Error ? updateError.message : "Couldn’t update package visibility.");
+      const message = updateError instanceof Error ? updateError.message : "Couldn’t update package visibility.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusyId("");
     }
@@ -141,19 +152,25 @@ export function AdminPackages() {
     try {
       const response = await authenticatedApiFetch(`/api/admin/packages/${encodeURIComponent(item._id)}`, { method: "DELETE" });
       if (!response.ok) {
-        setError(await apiErrorMessage(response, "Couldn’t remove this package."));
+        const message = await apiErrorMessage(response, "Couldn’t remove this package.");
+        setError(message);
+        toast.error(message);
         return;
       }
       const result = (await response.json()) as { archived: boolean };
       if (result.archived) {
         setPackages((current) => current.map((entry) => entry._id === item._id ? { ...entry, isPublished: false } : entry));
         setNotice("Package has bookings, so it was unpublished and retained for its booking history.");
+        toast.success("Package unpublished and kept for booking history.");
       } else {
         setPackages((current) => current.filter((entry) => entry._id !== item._id));
         setNotice("Package removed.");
+        toast.success("Package removed.");
       }
     } catch (deleteError) {
-      setError(deleteError instanceof Error ? deleteError.message : "Couldn’t remove this package.");
+      const message = deleteError instanceof Error ? deleteError.message : "Couldn’t remove this package.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusyId("");
     }

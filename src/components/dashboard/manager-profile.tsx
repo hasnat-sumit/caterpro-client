@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { apiErrorMessage, authenticatedApiFetch } from "@/lib/authenticated-api";
 
 type ManagerProfileData = {
@@ -62,14 +63,19 @@ export function ManagerProfile() {
         }),
       });
       if (!response.ok) {
-        setError(await apiErrorMessage(response, "Couldn’t save your profile."));
+        const message = await apiErrorMessage(response, "Couldn’t save your profile.");
+        setError(message);
+        toast.error(message);
         return;
       }
       const result = (await response.json()) as { profile: ManagerProfileData };
       if (result.profile) setProfile(result.profile);
       setNotice("Profile saved.");
+      toast.success("Business profile saved.");
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Couldn’t save your profile.");
+      const message = saveError instanceof Error ? saveError.message : "Couldn’t save your profile.";
+      setError(message);
+      toast.error(message);
     } finally {
       setIsSaving(false);
     }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CalendarDays, MapPin, RefreshCw, Users } from "lucide-react";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { apiErrorMessage, authenticatedApiFetch } from "@/lib/authenticated-api";
 import { formatPrice } from "@/lib/catalog";
@@ -114,15 +115,20 @@ export function ManagerBookingInbox({ eventsOnly = false }: { eventsOnly?: boole
         { method: "PATCH", body: JSON.stringify({ status }) },
       );
       if (!response.ok) {
-        setError(await apiErrorMessage(response, "Couldn’t update this booking."));
+        const message = await apiErrorMessage(response, "Couldn’t update this booking.");
+        setError(message);
+        toast.error(message);
         return;
       }
       const result = (await response.json()) as BookingResponse;
       if (result.booking) {
         setBookings((current) => current.map((item) => item._id === booking._id ? result.booking! : item));
       }
+      toast.success(status === "rejected" ? "Booking request rejected." : `Booking marked as ${displayStatus(status)}.`);
     } catch (updateError) {
-      setError(updateError instanceof Error ? updateError.message : "Couldn’t update this booking.");
+      const message = updateError instanceof Error ? updateError.message : "Couldn’t update this booking.";
+      setError(message);
+      toast.error(message);
     } finally {
       setUpdatingId("");
     }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ImagePlus, Plus, RefreshCw, Tags, Trash2, X } from "lucide-react";
+import { toast } from "sonner";
 import { apiErrorMessage, authenticatedApiFetch } from "@/lib/authenticated-api";
 import type { CateringCategory } from "@/lib/catalog";
 
@@ -82,20 +83,26 @@ export function AdminCategories() {
         { method: editingId ? "PATCH" : "POST", body: JSON.stringify(body) },
       );
       if (!response.ok) {
-        setError(await apiErrorMessage(response, "Couldn’t save this category."));
+        const message = await apiErrorMessage(response, "Couldn’t save this category.");
+        setError(message);
+        toast.error(message);
         return;
       }
       const result = (await response.json()) as CategoryResponse;
       if (editingId) {
         setCategories((current) => current.map((item) => item._id === editingId ? result.category : item));
         setNotice("Category updated.");
+        toast.success("Category updated.");
       } else {
         setCategories((current) => [...current, result.category].sort((a, b) => a.name.localeCompare(b.name)));
         setNotice("Category created.");
+        toast.success("Category created.");
       }
       closeForm();
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Couldn’t save this category.");
+      const message = saveError instanceof Error ? saveError.message : "Couldn’t save this category.";
+      setError(message);
+      toast.error(message);
     } finally {
       setIsSaving(false);
     }
@@ -111,14 +118,19 @@ export function AdminCategories() {
         body: JSON.stringify({ isActive: !category.isActive }),
       });
       if (!response.ok) {
-        setError(await apiErrorMessage(response, "Couldn’t update category visibility."));
+        const message = await apiErrorMessage(response, "Couldn’t update category visibility.");
+        setError(message);
+        toast.error(message);
         return;
       }
       const result = (await response.json()) as CategoryResponse;
       setCategories((current) => current.map((item) => item._id === category._id ? result.category : item));
       setNotice(`${category.name} is now ${result.category.isActive ? "active" : "inactive"}.`);
+      toast.success(`${category.name} is now ${result.category.isActive ? "active" : "inactive"}.`);
     } catch (toggleError) {
-      setError(toggleError instanceof Error ? toggleError.message : "Couldn’t update category visibility.");
+      const message = toggleError instanceof Error ? toggleError.message : "Couldn’t update category visibility.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusyId("");
     }
@@ -132,13 +144,18 @@ export function AdminCategories() {
     try {
       const response = await authenticatedApiFetch(`/api/admin/categories/${encodeURIComponent(category._id)}`, { method: "DELETE" });
       if (!response.ok) {
-        setError(await apiErrorMessage(response, "Couldn’t delete this category."));
+        const message = await apiErrorMessage(response, "Couldn’t delete this category.");
+        setError(message);
+        toast.error(message);
         return;
       }
       setCategories((current) => current.filter((item) => item._id !== category._id));
       setNotice("Category deleted.");
+      toast.success("Category deleted.");
     } catch (deleteError) {
-      setError(deleteError instanceof Error ? deleteError.message : "Couldn’t delete this category.");
+      const message = deleteError instanceof Error ? deleteError.message : "Couldn’t delete this category.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusyId("");
     }

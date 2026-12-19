@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, ImagePlus, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { apiErrorMessage, authenticatedApiFetch } from "@/lib/authenticated-api";
 import { formatPrice, type CateringCategory, type CateringPackage, type PackageMenuItem } from "@/lib/catalog";
 
@@ -92,7 +93,9 @@ export function ManagerPackages() {
     try {
       const response = await authenticatedApiFetch(`/api/manager/packages/${encodeURIComponent(item._id)}`, { method: "DELETE" });
       if (!response.ok) {
-        setError(await apiErrorMessage(response, "Couldn’t remove this package."));
+        const message = await apiErrorMessage(response, "Couldn’t remove this package.");
+        setError(message);
+        toast.error(message);
         return;
       }
       const result = (await response.json()) as { archived: boolean };
@@ -101,12 +104,16 @@ export function ManagerPackages() {
           ? { ...packageItem, isPublished: false }
           : packageItem));
         setNotice("This package has bookings, so it was unpublished and kept for its booking records.");
+        toast.success("Package unpublished because it has existing bookings.");
       } else {
         setPackages((current) => current.filter((packageItem) => packageItem._id !== item._id));
         setNotice("Package removed.");
+        toast.success("Package removed.");
       }
     } catch (deleteError) {
-      setError(deleteError instanceof Error ? deleteError.message : "Couldn’t remove this package.");
+      const message = deleteError instanceof Error ? deleteError.message : "Couldn’t remove this package.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusyId("");
     }
@@ -249,13 +256,18 @@ export function ManagerPackageForm({ packageId }: { packageId?: string }) {
         { method: isEditing ? "PATCH" : "POST", body: JSON.stringify(body) },
       );
       if (!response.ok) {
-        setError(await apiErrorMessage(response, "Couldn’t save this package. Check the fields and try again."));
+        const message = await apiErrorMessage(response, "Couldn’t save this package. Check the fields and try again.");
+        setError(message);
+        toast.error(message);
         return;
       }
       setSaved(true);
+      toast.success(isEditing ? "Package updated successfully." : "Package created successfully.");
       if (!isEditing) setDraft(emptyDraft);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Couldn’t save this package.");
+      const message = saveError instanceof Error ? saveError.message : "Couldn’t save this package.";
+      setError(message);
+      toast.error(message);
     } finally {
       setIsSaving(false);
     }
