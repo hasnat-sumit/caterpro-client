@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChefHat, ChevronDown } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { NotificationBell } from "@/components/site/notification-bell";
 
 const navigation = [
   { href: "/", label: "Home" },
@@ -150,38 +151,42 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-5 md:flex">
+        <div className="hidden items-center gap-3 md:flex">
+          <NotificationBell />
           {accountLinks()}
         </div>
 
-        <details className="mobile-nav group relative md:hidden">
-          <summary
-            aria-label="Toggle navigation menu"
-            className="flex size-11 cursor-pointer list-none items-center justify-center gap-1 rounded-xl border border-border bg-card text-foreground shadow-sm outline-none transition hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
-          >
-            <span className="sr-only">Menu</span>
-            <ChevronDown
-              aria-hidden="true"
-              className="mobile-nav-chevron size-5 transition-transform"
-            />
-          </summary>
-          <nav
-            aria-label="Mobile navigation"
-            className="absolute right-0 top-[calc(100%+0.75rem)] flex w-[min(19rem,calc(100vw-2.5rem))] flex-col gap-1 rounded-2xl border border-border bg-card p-3 shadow-xl"
-          >
-            {navigation.map((item) => (
-              <Link
-                className="rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-                href={item.href}
-                key={item.href}
-              >
-                {item.label}
-              </Link>
-            ))}
-            <div className="my-1 border-t border-border" />
-            <div className="flex flex-col gap-1">{accountLinks(true)}</div>
-          </nav>
-        </details>
+        <div className="flex items-center gap-2 md:hidden">
+          <NotificationBell />
+          <details className="mobile-nav group relative">
+            <summary
+              aria-label="Toggle navigation menu"
+              className="flex size-11 cursor-pointer list-none items-center justify-center gap-1 rounded-xl border border-border bg-card text-foreground shadow-sm outline-none transition hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
+            >
+              <span className="sr-only">Menu</span>
+              <ChevronDown
+                aria-hidden="true"
+                className="mobile-nav-chevron size-5 transition-transform"
+              />
+            </summary>
+            <nav
+              aria-label="Mobile navigation"
+              className="absolute right-0 top-[calc(100%+0.75rem)] flex w-[min(19rem,calc(100vw-2.5rem))] flex-col gap-1 rounded-2xl border border-border bg-card p-3 shadow-xl"
+            >
+              {navigation.map((item) => (
+                <Link
+                  className="rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+                  href={item.href}
+                  key={item.href}
+                >
+                  {item.label}
+                </Link>
+              ))}
+              <div className="my-1 border-t border-border" />
+              <div className="flex flex-col gap-1">{accountLinks(true)}</div>
+            </nav>
+          </details>
+        </div>
       </div>
       {authError && (
         <p className="site-container pb-2 text-right text-xs text-destructive" role="alert">
