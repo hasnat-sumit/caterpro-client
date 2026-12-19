@@ -15,8 +15,18 @@ type CustomerBooking = {
   _id: string;
   package: {
     name: string;
+    description?: string;
     categoryName: string | null;
-    menuItems: { name: string; description: string; category: string }[];
+    images?: string[];
+    menuItems: { name: string; description: string; category: string; image?: string }[];
+    additionalInfo?: string;
+  };
+  manager?: {
+    name: string;
+    businessName: string;
+    businessPhone: string;
+    businessAddress: string;
+    businessEmail: string;
   };
   eventDate: string;
   eventLocation: string;
@@ -251,6 +261,7 @@ export function CustomerBookings({ bookingId }: { bookingId?: string }) {
   if (bookingId) {
     if (!booking) return <p className="mt-8 text-sm text-muted-foreground">Booking not found.</p>;
     const awaitingPayment = booking.status === "completed" && booking.paymentStatus !== "paid";
+    const bookingImage = booking.package.images?.find((image) => image.trim().length > 0);
     return (
       <div className="mt-8">
         <Link className="text-sm font-semibold text-primary underline-offset-4 hover:underline" href="/dashboard/customer/bookings">
@@ -259,13 +270,32 @@ export function CustomerBookings({ bookingId }: { bookingId?: string }) {
         <div className="mt-5 rounded-[1.5rem] border border-border bg-card p-5 sm:p-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-primary">Booking details</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                Booking details{booking.package.categoryName ? ` · ${booking.package.categoryName}` : ""}
+              </p>
               <h2 className="display-heading mt-2 text-3xl">{booking.package.name}</h2>
               <p className="mt-2 text-sm text-muted-foreground">Request #{booking._id}</p>
             </div>
             <StatusPill status={booking.status} />
           </div>
           {error && <p className="mt-4 text-sm text-destructive" role="alert">{error}</p>}
+
+          {bookingImage && (
+            <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-muted">
+              {/* Package snapshot images are supplied by the catalog API. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                alt={`${booking.package.name} package`}
+                className="aspect-[2.2] w-full object-cover"
+                src={bookingImage}
+              />
+            </div>
+          )}
+          {booking.package.description && (
+            <p className="mt-5 whitespace-pre-line text-sm leading-7 text-muted-foreground">
+              {booking.package.description}
+            </p>
+          )}
 
           <dl className="mt-7 grid gap-5 border-y border-border py-6 sm:grid-cols-2">
             <div><dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Event date</dt><dd className="mt-1 font-semibold">{formatDate(booking.eventDate)}</dd></div>
@@ -283,20 +313,73 @@ export function CustomerBookings({ bookingId }: { bookingId?: string }) {
             </section>
           )}
 
+          {booking.manager && (
+            <section className="mt-6 rounded-2xl bg-secondary/45 p-5">
+              <p className="text-xs font-semibold uppercase tracking-wide text-primary">Your catering partner</p>
+              <h3 className="mt-1 font-semibold text-foreground">
+                {booking.manager.businessName || booking.manager.name || "Catering team"}
+              </h3>
+              <div className="mt-2 grid gap-1.5 text-sm text-muted-foreground sm:grid-cols-2">
+                {booking.manager.businessName && booking.manager.name && (
+                  <p>Contact person: <span className="text-foreground">{booking.manager.name}</span></p>
+                )}
+                {booking.manager.businessPhone && (
+                  <p>
+                    Phone:{" "}
+                    <a className="font-medium text-primary hover:underline" href={`tel:${booking.manager.businessPhone.replace(/[^+\d]/g, "")}`}>
+                      {booking.manager.businessPhone}
+                    </a>
+                  </p>
+                )}
+                {booking.manager.businessEmail && (
+                  <p>
+                    Email:{" "}
+                    <a className="font-medium text-primary hover:underline" href={`mailto:${booking.manager.businessEmail}`}>
+                      {booking.manager.businessEmail}
+                    </a>
+                  </p>
+                )}
+                {booking.manager.businessAddress && (
+                  <p className="sm:col-span-2">Address: <span className="text-foreground">{booking.manager.businessAddress}</span></p>
+                )}
+              </div>
+            </section>
+          )}
+
           <section className="mt-6">
             <h3 className="text-sm font-semibold">Included menu items</h3>
             {booking.package.menuItems.length > 0 ? (
               <ul className="mt-3 grid gap-3 sm:grid-cols-2">
                 {booking.package.menuItems.map((item, index) => (
-                  <li className="rounded-xl bg-muted/70 p-4" key={`${item.name}-${index}`}>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-primary">{item.category}</p>
-                    <p className="mt-1 font-semibold">{item.name}</p>
-                    <p className="mt-1 text-sm leading-5 text-muted-foreground">{item.description}</p>
+                  <li className="flex gap-3 rounded-xl bg-muted/70 p-4" key={`${item.name}-${index}`}>
+                    {item.image && (
+                      // Menu images are supplied by the catalog API.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        alt={item.name}
+                        className="size-16 shrink-0 rounded-lg object-cover"
+                        src={item.image}
+                      />
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-primary">{item.category}</p>
+                      <p className="mt-1 font-semibold">{item.name}</p>
+                      <p className="mt-1 text-sm leading-5 text-muted-foreground">{item.description}</p>
+                    </div>
                   </li>
                 ))}
               </ul>
             ) : <p className="mt-2 text-sm text-muted-foreground">Menu details are not available.</p>}
           </section>
+
+          {booking.package.additionalInfo && (
+            <section className="mt-6 rounded-2xl border border-border p-5">
+              <h3 className="text-sm font-semibold">Package notes</h3>
+              <p className="mt-2 whitespace-pre-line text-sm leading-6 text-muted-foreground">
+                {booking.package.additionalInfo}
+              </p>
+            </section>
+          )}
 
           <div className="mt-6">
             <h3 className="text-sm font-semibold">Request progress</h3>
