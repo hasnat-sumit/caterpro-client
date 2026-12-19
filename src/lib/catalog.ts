@@ -95,6 +95,15 @@ export function getCategories() {
   return requestJson<CategoryListResponse>(`${apiBaseUrl}/api/packages/categories`);
 }
 
+export async function getTestimonials(): Promise<HomeTestimonial[]> {
+  try {
+    const result = await requestJson<TestimonialListResponse>(`${apiBaseUrl}/api/packages/testimonials`);
+    return Array.isArray(result.testimonials) ? result.testimonials : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function getPackage(packageId: string): Promise<CateringPackage | null> {
   const response = await fetch(
     `${apiBaseUrl}/api/packages/${encodeURIComponent(packageId)}`,
@@ -107,6 +116,20 @@ export async function getPackage(packageId: string): Promise<CateringPackage | n
   const result = (await response.json()) as PackageResponse;
   return { ...result.package, reviews: result.reviews ?? [], reviewSummary: result.reviewSummary ?? { count: 0, averageRating: 0 } };
 }
+
+export type HomeTestimonial = {
+  customerName: string;
+  rating: number;
+  comment: string;
+  createdAt?: string;
+  packageName?: string;
+  categoryName?: string | null;
+};
+
+type TestimonialListResponse = {
+  success: true;
+  testimonials: HomeTestimonial[];
+};
 
 export function formatPrice(price: number) {
   return new Intl.NumberFormat("en-BD", {

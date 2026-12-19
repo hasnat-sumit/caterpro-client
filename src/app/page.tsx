@@ -2,6 +2,13 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowDown, ArrowRight, CalendarDays, Sparkles } from "lucide-react";
 import { FeaturedPackages } from "@/components/catalog/featured-packages";
+import {
+  CustomerTestimonials,
+  HowItWorks,
+  PartnerCta,
+  PopularCategories,
+  WhyChooseCaterPro,
+} from "@/components/site/home-sections";
 
 export default function Home() {
   return (
@@ -24,14 +31,14 @@ export default function Home() {
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/10 transition hover:-translate-y-0.5 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
               href="/packages"
             >
-              Explore catering
+              Explore catering services
               <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
             <Link
               className="inline-flex min-h-12 items-center justify-center rounded-full border border-border bg-card/70 px-6 text-sm font-semibold text-foreground transition hover:border-primary/30 hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
               href="/register"
             >
-              Join CaterPro
+              Become a catering partner
             </Link>
           </div>
           <div className="mt-12 flex items-center gap-3 border-t border-border pt-6 text-sm text-muted-foreground">
@@ -116,6 +123,42 @@ export default function Home() {
       >
         <FeaturedPackages />
       </Suspense>
+
+      <HowItWorks />
+
+      <Suspense
+        fallback={
+          <section className="site-container py-20 sm:py-24" aria-label="Popular categories loading">
+            <div className="h-9 w-72 animate-pulse rounded-lg bg-muted" />
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((item) => (
+                <div className="h-56 animate-pulse rounded-[1.5rem] bg-muted" key={item} />
+              ))}
+            </div>
+          </section>
+        }
+      >
+        <PopularCategories />
+      </Suspense>
+
+      <WhyChooseCaterPro />
+
+      <Suspense
+        fallback={
+          <section className="site-container py-20 sm:py-24" aria-label="Customer testimonials loading">
+            <div className="mx-auto h-9 w-72 animate-pulse rounded-lg bg-muted" />
+            <div className="mt-11 grid gap-5 md:grid-cols-3">
+              {[1, 2, 3].map((item) => (
+                <div className="h-60 animate-pulse rounded-[1.5rem] bg-muted" key={item} />
+              ))}
+            </div>
+          </section>
+        }
+      >
+        <CustomerTestimonials />
+      </Suspense>
+
+      <PartnerCta />
     </div>
   );
 }
