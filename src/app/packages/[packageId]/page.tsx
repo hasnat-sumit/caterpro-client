@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Check, Users } from "lucide-react";
 import { formatPrice, getPackage } from "@/lib/catalog";
+import { PackageGallery } from "@/components/catalog/package-gallery";
 
 type PackagePageProps = { params: Promise<{ packageId: string }> };
 
@@ -17,8 +18,6 @@ export default async function PackageDetailPage({ params }: PackagePageProps) {
   const item = await getPackage(packageId);
   if (!item) notFound();
 
-  const image = item.images.find((entry) => entry.trim().length > 0);
-
   return (
     <article className="site-container py-10 sm:py-14">
       <Link
@@ -30,24 +29,32 @@ export default async function PackageDetailPage({ params }: PackagePageProps) {
       </Link>
 
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
-        <div className="relative aspect-[1.2] overflow-hidden rounded-[2rem] bg-[radial-gradient(circle_at_70%_25%,rgba(241,199,112,0.4),transparent_32%),linear-gradient(145deg,#dce5d4,#f1e8d6_55%,#e0c9a7)]">
-          {image ? (
-            // Package images are supplied by the catalog API and may come from manager-hosted sources.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img alt={item.name} className="size-full object-cover" src={image} />
-          ) : (
-            <div aria-hidden="true" className="absolute inset-0 grid place-items-center">
-              <div className="grid size-[min(60%,22rem)] place-items-center rounded-full border border-white/70 bg-[#f6eddd]/85 shadow-[0_18px_45px_rgba(77,66,43,0.15)]">
-                <div className="grid size-[78%] place-items-center rounded-full border border-[#718c70]/35 bg-[#e8d4ae]">
-                  <div className="size-[58%] rounded-full border border-white/60 bg-[#f6eddd] shadow-inner" />
-                </div>
+        <div>
+          <PackageGallery
+            categoryName={item.category?.name}
+            images={item.images}
+            name={item.name}
+          />
+          {item.menuItems.some((menuItem) => menuItem.image) && (
+            <div className="mt-10">
+              <p className="text-xs font-semibold uppercase tracking-[0.17em] text-primary">A taste of the menu</p>
+              <h2 className="display-heading mt-2 text-2xl sm:text-3xl">Dishes from this package</h2>
+              <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
+                {item.menuItems.filter((menuItem) => menuItem.image).slice(0, 6).map((menuItem, index) => (
+                  <figure className="overflow-hidden rounded-2xl border border-border bg-card" key={`${menuItem.name}-dish-${index}`}>
+                    {/* Menu images are supplied by the catalog API. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      alt={menuItem.name}
+                      className="aspect-[1.4] w-full object-cover"
+                      loading="lazy"
+                      src={menuItem.image}
+                    />
+                    <figcaption className="px-3 py-2 text-xs font-semibold text-foreground">{menuItem.name}</figcaption>
+                  </figure>
+                ))}
               </div>
             </div>
-          )}
-          {item.category && (
-            <span className="absolute left-5 top-5 rounded-full bg-background/90 px-4 py-2 text-sm font-semibold text-primary shadow-sm backdrop-blur">
-              {item.category.name}
-            </span>
           )}
         </div>
 
@@ -115,8 +122,18 @@ export default async function PackageDetailPage({ params }: PackagePageProps) {
         {item.menuItems.length > 0 ? (
           <ul className="mt-7 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {item.menuItems.map((menuItem, index) => (
-              <li className="rounded-2xl border border-border bg-card p-5" key={`${menuItem.name}-${index}`}>
-                <div className="flex items-start gap-3">
+              <li className="overflow-hidden rounded-2xl border border-border bg-card" key={`${menuItem.name}-${index}`}>
+                {menuItem.image && (
+                  // Menu images are supplied by the catalog API.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    alt={menuItem.name}
+                    className="aspect-[1.7] w-full object-cover"
+                    loading="lazy"
+                    src={menuItem.image}
+                  />
+                )}
+                <div className="flex items-start gap-3 p-5">
                   <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-secondary text-primary">
                     <Check aria-hidden="true" className="size-4" />
                   </span>
