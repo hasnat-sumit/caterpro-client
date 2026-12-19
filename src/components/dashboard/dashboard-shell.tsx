@@ -79,9 +79,10 @@ export function DashboardShell({
     : expectedRole === "customer"
       ? [
           { href: "/dashboard/customer", label: "Overview", icon: LayoutDashboard },
-          { href: "/dashboard/customer/bookings", label: "My bookings", icon: ChevronRight },
-        { href: "/dashboard/customer/transactions", label: "Payments", icon: ReceiptText },
-          { href: "/packages", label: "Explore catering", icon: UtensilsCrossed },
+          { href: "/dashboard/customer/bookings", label: "My bookings", icon: ClipboardList },
+          { href: "/dashboard/customer/packages", label: "Browse packages", icon: UtensilsCrossed },
+          { href: "/dashboard/customer/transactions", label: "Payments", icon: ReceiptText },
+          { href: "/dashboard/customer/profile", label: "My profile", icon: UserRound },
         ]
       : [
           { href: "/dashboard/admin", label: "Overview", icon: LayoutDashboard },
