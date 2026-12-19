@@ -9,7 +9,7 @@ import { authClient } from "@/lib/auth-client";
 const navigation = [
   { href: "/", label: "Home" },
   { href: "/packages", label: "Catering services" },
-  { href: "/about", label: "About" },
+  { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact" },
 ];
 
