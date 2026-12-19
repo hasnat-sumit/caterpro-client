@@ -10,7 +10,6 @@ import { formatPrice, type CateringCategory, type CateringPackage, type PackageM
 type ManagerPackage = CateringPackage & { isPublished: boolean };
 type CategoryResponse = { categories: CateringCategory[] };
 type PackageListResponse = { packages: ManagerPackage[] };
-type PackageResponse = { package: ManagerPackage };
 type MenuCategory = PackageMenuItem["category"];
 
 const menuCategories: MenuCategory[] = ["Appetizer", "Main Course", "Dessert", "Beverage"];
