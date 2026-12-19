@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChefHat, ChevronRight, LayoutDashboard, LogOut, Package, Tags, Users } from "lucide-react";
+import { CalendarDays, ChefHat, ChevronRight, ClipboardList, LayoutDashboard, LogOut, Package, ReceiptText, Tags, UserRound, Users, UtensilsCrossed } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
 export type DashboardRole = "customer" | "catering_manager" | "admin";
@@ -31,7 +31,6 @@ export function DashboardShell({
   const { data: session, isPending } = authClient.useSession();
   const [signOutError, setSignOutError] = useState("");
   const role = getSessionRole(session);
-  const isAuthorized = Boolean(session && role === expectedRole);
 
   useEffect(() => {
     if (isPending) return;
@@ -53,7 +52,7 @@ export function DashboardShell({
     router.refresh();
   }
 
-  if (isPending || !isAuthorized) {
+  if (isPending || !session || role !== expectedRole) {
     return (
       <div aria-busy="true" className="site-container flex min-h-[55vh] items-center py-12">
         <div className="h-44 w-full animate-pulse rounded-3xl bg-muted" />
@@ -72,16 +71,25 @@ export function DashboardShell({
     ? [
         { href: "/dashboard/manager", label: "Overview", icon: LayoutDashboard },
         { href: "/dashboard/manager/bookings", label: "Booking requests", icon: ChevronRight },
+        { href: "/dashboard/manager/events", label: "Events", icon: CalendarDays },
         { href: "/dashboard/manager/packages", label: "Catering packages", icon: Package },
+        { href: "/dashboard/manager/transactions", label: "Payments", icon: ReceiptText },
+        { href: "/dashboard/manager/profile", label: "Business profile", icon: UserRound },
       ]
     : expectedRole === "customer"
       ? [
           { href: "/dashboard/customer", label: "Overview", icon: LayoutDashboard },
           { href: "/dashboard/customer/bookings", label: "My bookings", icon: ChevronRight },
+        { href: "/dashboard/customer/transactions", label: "Payments", icon: ReceiptText },
+          { href: "/packages", label: "Explore catering", icon: UtensilsCrossed },
         ]
       : [
           { href: "/dashboard/admin", label: "Overview", icon: LayoutDashboard },
           { href: "/dashboard/admin/managers", label: "Managers", icon: Users },
+          { href: "/dashboard/admin/customers", label: "Customers", icon: UserRound },
+          { href: "/dashboard/admin/packages", label: "Packages", icon: Package },
+          { href: "/dashboard/admin/bookings", label: "Bookings", icon: ClipboardList },
+          { href: "/dashboard/admin/transactions", label: "Transactions", icon: ReceiptText },
           { href: "/dashboard/admin/categories", label: "Categories", icon: Tags },
         ];
 

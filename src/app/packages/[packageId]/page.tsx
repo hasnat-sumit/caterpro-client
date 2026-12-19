@@ -91,9 +91,12 @@ export default async function PackageDetailPage({ params }: PackagePageProps) {
           {item.manager && (
             <div className="mt-6 border-t border-border pt-5">
               <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Catering team
+                Catering partner
               </p>
-              <p className="mt-1 font-semibold text-foreground">{item.manager.name}</p>
+              <p className="mt-1 font-semibold text-foreground">{item.manager.businessName || item.manager.name}</p>
+              {item.manager.businessDescription && <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.manager.businessDescription}</p>}
+              {item.manager.businessAddress && <p className="mt-2 text-sm text-muted-foreground">{item.manager.businessAddress}</p>}
+              {item.manager.businessPhone && <p className="mt-1 text-sm text-muted-foreground">{item.manager.businessPhone}</p>}
             </div>
           )}
           <Link
@@ -138,6 +141,10 @@ export default async function PackageDetailPage({ params }: PackagePageProps) {
           </p>
         )}
       </section>
+      {item.reviews?.length ? <section className="mt-14 border-t border-border pt-10">
+        <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[0.17em] text-primary">Customer notes</p><h2 className="display-heading mt-2 text-3xl">Guest reviews</h2></div><p className="text-sm font-semibold text-primary">★ {item.reviewSummary?.averageRating.toFixed(1)} · {item.reviewSummary?.count} review{item.reviewSummary?.count === 1 ? "" : "s"}</p></div>
+        <div className="mt-5 grid gap-4 md:grid-cols-2">{item.reviews.map((review, index) => <article className="rounded-2xl border border-border bg-card p-5" key={`${review.customerName}-${index}`}><p className="font-semibold text-primary">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</p><p className="mt-3 whitespace-pre-line text-sm leading-6 text-muted-foreground">{review.comment}</p><p className="mt-4 text-sm font-semibold">{review.customerName}</p></article>)}</div>
+      </section> : null}
     </article>
   );
 }

@@ -65,7 +65,7 @@ function statusColor(status: BookingStatus) {
   return "bg-amber-100 text-amber-900";
 }
 
-export function ManagerBookingInbox() {
+export function ManagerBookingInbox({ eventsOnly = false }: { eventsOnly?: boolean }) {
   const { data: session, isPending } = authClient.useSession();
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [filter, setFilter] = useState<BookingStatus | "all">("all");
@@ -141,12 +141,17 @@ export function ManagerBookingInbox() {
     );
   }
 
-  const filtered = filter === "all" ? bookings : bookings.filter((booking) => booking.status === filter);
+  const eventStatuses: BookingStatus[] = ["confirmed", "preparation", "in_progress", "completed"];
+  const visibleStatuses = eventsOnly
+    ? statusFilters.filter((item) => item.value === "all" || eventStatuses.includes(item.value))
+    : statusFilters;
+  const scopedBookings = eventsOnly ? bookings.filter((booking) => eventStatuses.includes(booking.status)) : bookings;
+  const filtered = filter === "all" ? scopedBookings : scopedBookings.filter((booking) => booking.status === filter);
 
   return (
     <div className="mt-8">
-      <div className="flex flex-wrap gap-2" aria-label="Filter booking requests">
-        {statusFilters.map((item) => (
+      <div className="flex flex-wrap gap-2" aria-label={eventsOnly ? "Filter events" : "Filter booking requests"}>
+        {visibleStatuses.map((item) => (
           <button
             aria-pressed={filter === item.value}
             className={`min-h-9 rounded-full px-4 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${filter === item.value ? "bg-primary text-primary-foreground" : "border border-border bg-card text-muted-foreground hover:text-foreground"}`}
@@ -232,8 +237,8 @@ export function ManagerBookingInbox() {
         </div>
       ) : (
         <div className="mt-5 rounded-[1.5rem] border border-dashed border-border bg-card/60 px-6 py-14 text-center">
-          <h2 className="display-heading text-3xl">{filter === "all" ? "No booking requests yet." : `No ${displayStatus(filter)} bookings.`}</h2>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">New customer requests will appear here with their event and menu details.</p>
+          <h2 className="display-heading text-3xl">{filter === "all" ? (eventsOnly ? "No events scheduled yet." : "No booking requests yet.") : `No ${displayStatus(filter)} ${eventsOnly ? "events" : "bookings"}.`}</h2>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">{eventsOnly ? "Accepted events and their progress will appear here." : "New customer requests will appear here with their event and menu details."}</p>
         </div>
       )}
     </div>

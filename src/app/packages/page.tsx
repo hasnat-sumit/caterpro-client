@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft, ArrowRight, Search, SlidersHorizontal } from "lucide-react";
 import { PackageCard } from "@/components/catalog/package-card";
+import { CateringAssistant } from "@/components/catalog/catering-assistant";
 import {
   getCategories,
   getPackages,
@@ -237,6 +238,7 @@ export default function PackagesPage({ searchParams }: { searchParams: Promise<S
           <PackageResults searchParams={searchParams} />
         </Suspense>
       </div>
+      <CateringAssistant />
     </section>
   );
 }

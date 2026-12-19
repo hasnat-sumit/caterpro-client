@@ -13,6 +13,11 @@ type AdminStats = {
   totalBookings: number;
   totalCompletedEvents: number;
   totalRevenueReceived: number;
+  successfulTransactions: number;
+  completedAwaitingPayment: number;
+  monthlyRevenue: { year: number; month: number; revenue: number }[];
+  statusDistribution: { status: string; count: number }[];
+  popularPackages: { packageId: string; packageName: string; bookingCount: number }[];
 };
 
 type SummaryResponse = { stats: AdminStats };
@@ -24,6 +29,11 @@ const emptyStats: AdminStats = {
   totalBookings: 0,
   totalCompletedEvents: 0,
   totalRevenueReceived: 0,
+  successfulTransactions: 0,
+  completedAwaitingPayment: 0,
+  monthlyRevenue: [],
+  statusDistribution: [],
+  popularPackages: [],
 };
 
 export function AdminOverview() {
@@ -62,7 +72,7 @@ export function AdminOverview() {
     { label: "Catering packages", value: stats.totalCateringPackages, detail: "Across all managers", icon: Package },
     { label: "Bookings", value: stats.totalBookings, detail: "All customer requests", icon: ClipboardList },
     { label: "Completed events", value: stats.totalCompletedEvents, detail: "Successfully delivered", icon: CalendarCheck },
-    { label: "Revenue received", value: formatPrice(stats.totalRevenueReceived), detail: "Verified paid bookings", icon: Wallet },
+    { label: "Revenue received", value: formatPrice(stats.totalRevenueReceived), detail: `${stats.successfulTransactions} verified payments`, icon: Wallet },
   ];
 
   return (
@@ -97,6 +107,22 @@ export function AdminOverview() {
           ))}
         </div>
       )}
+
+      {!isLoading && <section className="mt-8 grid gap-5 xl:grid-cols-2">
+        <article className="rounded-[1.5rem] border border-border bg-card p-6">
+          <p className="text-xs font-semibold uppercase tracking-wide text-primary">Booking analytics</p><h2 className="display-heading mt-1 text-2xl">Status distribution</h2>
+          {stats.statusDistribution.length ? <ul className="mt-5 space-y-3">{stats.statusDistribution.map((item) => { const maximum = Math.max(...stats.statusDistribution.map((entry) => entry.count), 1); return <li key={item.status}><div className="mb-1 flex justify-between gap-3 text-sm"><span className="capitalize">{item.status.replaceAll("_", " ")}</span><span className="font-semibold">{item.count}</span></div><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(4, (item.count / maximum) * 100)}%` }} /></div></li>; })}</ul> : <p className="mt-4 text-sm text-muted-foreground">No booking data yet.</p>}
+          <p className="mt-4 text-xs text-muted-foreground">{stats.completedAwaitingPayment} completed event{stats.completedAwaitingPayment === 1 ? "" : "s"} awaiting payment.</p>
+        </article>
+        <article className="rounded-[1.5rem] border border-border bg-card p-6">
+          <p className="text-xs font-semibold uppercase tracking-wide text-primary">Popular packages</p><h2 className="display-heading mt-1 text-2xl">Most requested</h2>
+          {stats.popularPackages.length ? <ol className="mt-5 space-y-3">{stats.popularPackages.map((item, index) => <li className="flex items-center justify-between gap-3 rounded-xl bg-muted/50 p-3" key={item.packageId}><span className="min-w-0 truncate text-sm font-medium">{index + 1}. {item.packageName}</span><span className="shrink-0 text-xs font-semibold text-primary">{item.bookingCount} bookings</span></li>)}</ol> : <p className="mt-4 text-sm text-muted-foreground">Popular packages will appear after bookings are submitted.</p>}
+        </article>
+        <article className="rounded-[1.5rem] border border-border bg-card p-6 xl:col-span-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-primary">Verified payments</p><h2 className="display-heading mt-1 text-2xl">Monthly revenue</h2>
+          {stats.monthlyRevenue.length ? <div className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-6">{stats.monthlyRevenue.slice(-6).map((item) => { const max = Math.max(...stats.monthlyRevenue.map((entry) => entry.revenue), 1); const label = new Intl.DateTimeFormat("en", { month: "short" }).format(new Date(Date.UTC(item.year, item.month - 1, 1))); return <div className="flex flex-col items-center gap-2" key={`${item.year}-${item.month}`}><div className="flex h-28 w-full items-end rounded-xl bg-muted p-2"><div aria-label={formatPrice(item.revenue)} className="w-full rounded-md bg-primary" style={{ height: `${Math.max(5, (item.revenue / max) * 100)}%` }} /></div><span className="text-xs text-muted-foreground">{label} ’{String(item.year).slice(-2)}</span><span className="text-[0.7rem] font-semibold">{formatPrice(item.revenue)}</span></div>; })}</div> : <p className="mt-4 text-sm text-muted-foreground">Monthly revenue will appear after verified payments.</p>}
+        </article>
+      </section>}
 
       <section className="mt-10 rounded-[1.5rem] border border-border bg-card p-6 sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-wide text-primary">Revenue reporting</p>

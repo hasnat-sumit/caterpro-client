@@ -13,6 +13,13 @@ export type PackageMenuItem = {
   image?: string;
 };
 
+export type PackageReview = {
+  customerName: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+};
+
 export type CateringPackage = {
   _id: string;
   name: string;
@@ -24,7 +31,18 @@ export type CateringPackage = {
   menuItems: PackageMenuItem[];
   additionalInfo: string;
   category: { id: string; name: string; slug: string } | null;
-  manager: { id: string; name: string; image: string | null } | null;
+  manager: {
+    id: string;
+    name: string;
+    image: string | null;
+    businessName?: string;
+    businessDescription?: string;
+    businessPhone?: string;
+    businessAddress?: string;
+    businessImage?: string;
+  } | null;
+  reviews?: PackageReview[];
+  reviewSummary?: { count: number; averageRating: number };
 };
 
 export type PackageQuery = {
@@ -48,7 +66,7 @@ type CategoryListResponse = {
   categories: CateringCategory[];
 };
 
-type PackageResponse = { success: true; package: CateringPackage };
+type PackageResponse = { success: true; package: CateringPackage; reviews?: PackageReview[]; reviewSummary?: { count: number; averageRating: number } };
 
 const apiBaseUrl = (process.env.CATERPRO_API_URL ?? "http://localhost:5000").replace(/\/$/, "");
 
@@ -87,7 +105,7 @@ export async function getPackage(packageId: string): Promise<CateringPackage | n
     throw new Error(`CaterPro package request failed (${response.status})`);
   }
   const result = (await response.json()) as PackageResponse;
-  return result.package;
+  return { ...result.package, reviews: result.reviews ?? [], reviewSummary: result.reviewSummary ?? { count: 0, averageRating: 0 } };
 }
 
 export function formatPrice(price: number) {

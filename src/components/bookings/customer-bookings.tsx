@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, MapPin, RefreshCw, Users } from "lucide-react";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { apiErrorMessage, authenticatedApiFetch } from "@/lib/authenticated-api";
 import { formatPrice } from "@/lib/catalog";
@@ -26,6 +27,7 @@ type CustomerBooking = {
   status: BookingStatus;
   paymentStatus: PaymentStatus;
   statusHistory: { status: BookingStatus; changedAt: string }[];
+  review?: { rating: number; comment: string; createdAt: string };
 };
 
 type BookingListResponse = { bookings: CustomerBooking[] };
@@ -64,9 +66,32 @@ export function CustomerBookings({ bookingId }: { bookingId?: string }) {
   const [booking, setBooking] = useState<CustomerBooking | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [isPaying, setIsPaying] = useState(false);
+  const [isReviewing, setIsReviewing] = useState(false);
+  const [paymentNotice, setPaymentNotice] = useState("");
+  const [phone, setPhone] = useState("");
+  const [city, setCity] = useState("");
+  const [billingAddress, setBillingAddress] = useState("");
+  const [reviewRating, setReviewRating] = useState("5");
+  const [reviewComment, setReviewComment] = useState("");
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
   const role = getUserRole(session);
+
+  useEffect(() => {
+    if (!bookingId) return;
+    const result = new URLSearchParams(window.location.search).get("payment");
+    if (result === "success") {
+      setPaymentNotice("Payment verified. Thank you.");
+      toast.success("Payment verified. Thank you.");
+    } else if (result === "failed") {
+      setPaymentNotice("Payment was not confirmed. You can try again.");
+      toast.error("Payment was not confirmed. You can try again.");
+    } else if (result === "cancelled") {
+      setPaymentNotice("Checkout was cancelled. You can try again when ready.");
+      toast.info("Checkout was cancelled.");
+    }
+  }, [bookingId]);
 
   const load = useCallback(async () => {
     if (!session) return;
@@ -118,10 +143,62 @@ export function CustomerBookings({ bookingId }: { bookingId?: string }) {
       const result = (await response.json()) as BookingResponse;
       if (bookingId) setBooking(result.booking);
       setRefreshKey((current) => current + 1);
+      toast.success("Booking request cancelled.");
     } catch (cancelError) {
       setError(cancelError instanceof Error ? cancelError.message : "Couldn’t cancel this booking.");
     } finally {
       setIsCancelling(false);
+    }
+  }
+
+  async function startPayment(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!bookingId) return;
+    setIsPaying(true);
+    setError("");
+    try {
+      const response = await authenticatedApiFetch(`/api/payments/customer/bookings/${encodeURIComponent(bookingId)}`, {
+        method: "POST",
+        body: JSON.stringify({ phone, city, address: billingAddress }),
+      });
+      if (!response.ok) {
+        setError(await apiErrorMessage(response, "Couldn’t start secure checkout."));
+        return;
+      }
+      const result = (await response.json()) as { checkoutUrl: string };
+      if (!result.checkoutUrl.startsWith("https://")) {
+        setError("The payment provider returned an invalid checkout link.");
+        return;
+      }
+      window.location.assign(result.checkoutUrl);
+    } catch (paymentError) {
+      setError(paymentError instanceof Error ? paymentError.message : "Couldn’t start secure checkout.");
+    } finally {
+      setIsPaying(false);
+    }
+  }
+
+  async function submitReview(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!bookingId) return;
+    setIsReviewing(true);
+    setError("");
+    try {
+      const response = await authenticatedApiFetch(`/api/customer/bookings/${encodeURIComponent(bookingId)}/review`, {
+        method: "POST",
+        body: JSON.stringify({ rating: Number(reviewRating), comment: reviewComment }),
+      });
+      if (!response.ok) {
+        setError(await apiErrorMessage(response, "Couldn’t submit your review."));
+        return;
+      }
+      const result = (await response.json()) as { review: NonNullable<CustomerBooking["review"]> };
+      setBooking((current) => current ? { ...current, review: result.review } : current);
+      toast.success("Thanks for sharing your review.");
+    } catch (reviewError) {
+      setError(reviewError instanceof Error ? reviewError.message : "Couldn’t submit your review.");
+    } finally {
+      setIsReviewing(false);
     }
   }
 
@@ -238,9 +315,23 @@ export function CustomerBookings({ bookingId }: { bookingId?: string }) {
             </button>
           )}
           {awaitingPayment && (
-            <p className="mt-6 rounded-xl bg-secondary/60 px-4 py-3 text-sm leading-6 text-secondary-foreground">
-              Your event is complete. Secure checkout will be available here when payment processing is connected.
-            </p>
+            <form className="mt-7 rounded-2xl bg-secondary/45 p-5" onSubmit={(event) => void startPayment(event)}>
+              <h3 className="font-semibold">Pay after service completion</h3>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">The amount is {formatPrice(booking.totalAmount)}. CaterPro verifies the payment with SSLCommerz before updating your booking.</p>
+              {paymentNotice && <p className="mt-3 text-sm font-medium text-primary" role="status">{paymentNotice}</p>}
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                <label className="space-y-1 text-xs font-semibold">Phone<input className="min-h-10 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal" onChange={(event) => setPhone(event.target.value)} required value={phone} /></label>
+                <label className="space-y-1 text-xs font-semibold">City<input className="min-h-10 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal" maxLength={80} minLength={2} onChange={(event) => setCity(event.target.value)} required value={city} /></label>
+                <label className="space-y-1 text-xs font-semibold sm:col-span-3">Billing address<input className="min-h-10 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal" maxLength={200} minLength={5} onChange={(event) => setBillingAddress(event.target.value)} required value={billingAddress} /></label>
+              </div>
+              <button className="mt-4 min-h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50" disabled={isPaying} type="submit">{isPaying ? "Connecting to SSLCommerz…" : `Pay ${formatPrice(booking.totalAmount)}`}</button>
+            </form>
+          )}
+          {booking.status === "completed" && (
+            <section className="mt-7 border-t border-border pt-6">
+              <h3 className="font-semibold">Your review</h3>
+              {booking.review ? <div className="mt-3 rounded-xl bg-muted/60 p-4"><p className="font-semibold text-primary">{"★".repeat(booking.review.rating)}{"☆".repeat(5 - booking.review.rating)}</p><p className="mt-2 whitespace-pre-line text-sm leading-6">{booking.review.comment}</p><p className="mt-2 text-xs text-muted-foreground">Submitted {formatDate(booking.review.createdAt)}</p></div> : <form className="mt-3 grid gap-3 sm:grid-cols-[10rem_1fr_auto]" onSubmit={(event) => void submitReview(event)}><label className="space-y-1 text-xs font-semibold">Rating<select className="min-h-10 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal" onChange={(event) => setReviewRating(event.target.value)} value={reviewRating}>{[5, 4, 3, 2, 1].map((rating) => <option key={rating} value={rating}>{rating} stars</option>)}</select></label><label className="space-y-1 text-xs font-semibold">Your review<textarea className="min-h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm font-normal" maxLength={1000} minLength={10} onChange={(event) => setReviewComment(event.target.value)} required value={reviewComment} /></label><button className="self-end rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted disabled:opacity-50" disabled={isReviewing} type="submit">{isReviewing ? "Sending…" : "Submit review"}</button></form>}
+            </section>
           )}
         </div>
       </div>
